@@ -1,5 +1,6 @@
 
 from models.user import User
+from models.person import Person
 
 user_data = {
     "name": "Mercy",
@@ -20,3 +21,10 @@ users = User.create_users(users_data)
 
 for user in users:
     print(user)
+
+for user in users:
+    print(user.id)
+
+print("Total users:", User.user_count)    
+
+print(isinstance(user, Person))

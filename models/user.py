@@ -1,27 +1,15 @@
+from models.person import Person
 
-
-class User:
+class User(Person):
+    user_count = 0
     def __init__(self, name, email):
-        self.name = name
+        super().__init__(name)
         self.email = email
         self.projects = []
 
-
-    @property 
-    def name(self):
-        return self._name 
-
-
-    @name.setter
-    def name(self, value):
-        if isinstance(value, str):
-            raise TypeError("Name must be a string!")
-
-        if not value.strip():
-            raise ValueError("Name cannot be empty!")
-
-        self._name = value
-
+        User.user_count += 1
+        self.id = User.user_count
+    
 
     @property
     def email(self):
@@ -53,7 +41,10 @@ class User:
 
 
     def __str__(self):
-        return f"User: {self.name}, Email: {self.email}"
+        return f"User ID :{self.id}, User: {self.name}, Email: {self.email}"
+
+    def __repr__(self):
+        return f"User(id={self.id!r}, name={self.name!r}, email={self.email!r})"
 
 
     @classmethod
