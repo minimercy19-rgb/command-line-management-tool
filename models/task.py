@@ -71,7 +71,7 @@ class Task:
 
     def complete_task(self):
         '''Marking the task as complete'''
-        self.status = "complete"
+        self.status = "completed"
 
 
     def __str__(self):

@@ -5,97 +5,49 @@ from models.task import Task
 from utils.file_handler import save_all_data, load_all_data
 
 
-# Create users
-user1 = User("Mercy", "mercy@gmail.com")
-user2 = User("Alex", "alex@gmail.com")
+def test_save_and_load_all_data(tmp_path, monkeypatch):
+    # Use a temporary directory so our real data files remain untouched.
+    monkeypatch.chdir(tmp_path)
 
-users = [user1, user2]
+    # Create the data directory inside the temporary location.
+    (tmp_path / "data").mkdir()
 
+    # Create a user
+    user = User("Mercy", "mercy@gmail.com")
 
-# Create tasks
-task1 = Task("Design login page", assigned_to=[user1, user2])
-task2 = Task("Build database", status="completed", assigned_to=[user2])
+    # Create a project and connect it to the user
+    project = Project(
+        "Website",
+        "Build a company website",
+        "2027-01-20"
+    )
+    user.add_project(project)
 
-tasks = [task1, task2]
+    # Create a task and assign it to the user
+    task = Task("Design homepage", assigned_to=[user])
+    project.add_task(task)
 
+    # Save everything
+    save_all_data([user], [project], [task])
 
-# Create projects
-project1 = Project(
-    "Library Management System",
-    "Develop a library application",
-    "2026-12-20"
-)
+    # Loading everything back
+    loaded_users, loaded_projects, loaded_tasks = load_all_data()
 
-project2 = Project(
-    "Student Management System",
-    "Manage student records",
-    "2026-12-25"
-)
+    # Check that the objects were reconstructed
+    assert len(loaded_users) == 1
+    assert len(loaded_projects) == 1
+    assert len(loaded_tasks) == 1
 
-projects = [project1, project2]
+    # Check user-project relationship
+    assert loaded_projects[0] in loaded_users[0].projects
 
+    # Check project-task relationship
+    assert loaded_tasks[0] in loaded_projects[0].tasks
 
-# Connecting tasks to projects
-project1.add_task(task1)
-project1.add_task(task2)
+    # Check task-user relationship
+    assert loaded_users[0] in loaded_tasks[0].assigned_to
 
-
-# Connecting projects to users
-user1.add_project(project1)
-user2.add_project(project2)
-
-
-# Save all data
-save_all_data(users, projects, tasks)
-
-
-# Load all data
-loaded_users, loaded_projects, loaded_tasks = load_all_data()
-
-
-# loaded users
-print("\nLOADED USERS")
-
-for user in loaded_users:
-    print(user)
-    print("Projects:", user.projects)
-
-
-# loaded projects
-print("\nLOADED PROJECTS")
-
-for project in loaded_projects:
-    print(project)
-    print("Tasks:", project.tasks)
-
-
-# loaded tasks
-print("\nLOADED TASKS")
-
-for task in loaded_tasks:
-    print(task)
-    print("Contributors:", task.assigned_to)
-
-
-# Verify relationships
-print("\nRELATIONSHIP CHECKS")
-
-print(
-    "Mercy's project IDs:",
-    [project.id for project in loaded_users[0].projects]
-)
-
-print(
-    "First project's task IDs:",
-    [task.id for task in loaded_projects[0].tasks]
-)
-
-print(
-    "First task's contributor IDs:",
-    [user.id for user in loaded_tasks[0].assigned_to]
-)
-
-print(
-    "Same User object:",
-    loaded_tasks[0].assigned_to[0] is loaded_users[0]
-)
+    # Check that the original data was preserved
+    assert loaded_users[0].name == "Mercy"
+    assert loaded_projects[0].title == "Website"
+    assert loaded_tasks[0].title == "Design homepage"
