@@ -2,13 +2,17 @@ from models.user import User
 
 class Task:
     task_count = 0
-    def __init__(self, title, status="pending", assigned_to=None):
+    def __init__(self, title, status="pending", assigned_to=None, task_id=None):
         self.title = title
         self.status = status
         self.assigned_to = assigned_to if assigned_to is not None else []
         
-        Task.task_count += 1
-        self.id = Task.task_count
+        if task_id is None:
+            Task.task_count += 1
+            self.id = Task.task_count
+        else:
+            self.id = task_id
+            Task.task_count = max(Task.task_count, task_id)   
 
 
     @property
@@ -67,27 +71,44 @@ class Task:
 
     def complete_task(self):
         '''Marking the task as complete'''
-        self.status = "Complete"
+        self.status = "complete"
 
 
     def __str__(self):
-        return f"Task ID: {self.id}, Task: {self.title}, Status: {self.status}"
+        return f"Task ID: {self.id},\n Task: {self.title},\n Status: {self.status}\n"
 
     def __repr__(self):
-        return f"Task(id={self.id!r}, title={self.title!r}, status={self.status!r})"
+        return f"Task(id={self.id!r},\n title={self.title!r}\n, status={self.status!r}\n)"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "status": self.status,
+            "assigned_to": [user.id for user in self.assigned_to]
+        }
 
 
     @classmethod 
-    def create_task(cls, data):
-        return cls(data["title"], data["status"], data["assigned_to"])
+    def create_task(cls, data, users):
+        assigned_users = []
+
+        for user_id in data["assigned_to"]:
+            for  user in users:
+                if user.id == user_id:
+                    assigned_users.append(user)
+                    break
+
+        return cls(data["title"], data["status"], assigned_users, task_id=data.get("id"))
+
 
 
     @classmethod
-    def create_tasks(cls, tasks_data):
+    def create_tasks(cls, tasks_data, users):
         tasks = []
 
         for  task_data in tasks_data:
-            tasks.append(cls.create_task(task_data))
+            tasks.append(cls.create_task(task_data, users))
 
         return tasks    
 

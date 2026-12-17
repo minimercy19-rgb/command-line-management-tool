@@ -2,14 +2,18 @@ from datetime import datetime
 
 class Project:
     project_count = 0
-    def __init__(self, title, description, due_date):
+    def __init__(self, title, description, due_date, project_id=None):
         self.title = title
         self.description = description
         self.due_date = due_date
         self.tasks = []
 
-        Project.project_count += 1
-        self.id = Project.project_count
+        if project_id is None:
+            Project.project_count += 1
+            self.id = Project.project_count
+        else:
+            self.id = project_id
+            Project.project_count = max(Project.project_count, project_id)   
 
 
     @property
@@ -72,22 +76,42 @@ class Project:
 
 
     def __str__(self):
-        return f"Project ID: {self.id}, Project: {self.title}, Description: {self.description}, Due: {self.due_date}"
+        return f"Project ID: {self.id},\n Project: {self.title},\n Description: {self.description},\n Due: {self.due_date}\n"
 
     def __repr__(self):
-        return f"Project(id={self.id!r}, title={self.title!r}, due_date={self.due_date!r})"
+        return f"Project(id={self.id!r},\n title={self.title!r},\n due_date={self.due_date!r}\n)"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "title": self.title,
+            "description": self.description,
+            "due_date": self.due_date.isoformat(),
+            "tasks": [task.id for task in self.tasks]
+        }
 
 
     @classmethod
-    def create_project(cls, data):
-        return cls(data["title"], data["description"], data["due_date"])  
+    def create_project(cls, data, tasks):
+        project_tasks = []
+
+        for task_id in data.get("tasks", []):
+            for task in tasks:
+                if task.id == task_id:
+                    project_tasks.append(task)
+                    break
+        project = cls(data["title"], data["description"], data["due_date"], project_id=data.get("id")) 
+
+        project.tasks = project_tasks
+
+        return project 
 
 
     @classmethod
-    def create_projects(cls, projects_data):
+    def create_projects(cls, projects_data, tasks):
         projects = [] 
 
         for project_data in projects_data:
-            projects.append(cls.create_project(project_data))
+            projects.append(cls.create_project(project_data, tasks))
 
         return projects    
