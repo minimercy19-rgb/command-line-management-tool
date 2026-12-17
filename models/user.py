@@ -1,14 +1,19 @@
 from models.person import Person
+ 
 
 class User(Person):
     user_count = 0
-    def __init__(self, name, email):
+    def __init__(self, name, email, user_id=None):
         super().__init__(name)
         self.email = email
         self.projects = []
 
-        User.user_count += 1
-        self.id = User.user_count
+        if user_id is None:
+            User.user_count += 1
+            self.id = User.user_count
+        else:
+            self.id = user_id  
+            User.user_count = max(User.user_count, user_id)  
     
 
     @property
@@ -41,23 +46,43 @@ class User(Person):
 
 
     def __str__(self):
-        return f"User ID :{self.id}, User: {self.name}, Email: {self.email}"
+        return f"User ID :{self.id},\n User: {self.name},\n Email: {self.email}\n"
 
     def __repr__(self):
-        return f"User(id={self.id!r}, name={self.name!r}, email={self.email!r})"
+        return f"User(id={self.id!r},\n name={self.name!r},\n email={self.email!r}\n)"
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "email": self.email,
+            "projects": [project.id for project in self.projects]
+        }
 
 
     @classmethod
-    def create_user(cls, data):
-        return cls(data["name"], data["email"])
+    def create_user(cls, data, projects):
+        user_projects = []
+
+        for project_id in data.get("projects", []):
+            for project in projects:
+                if project.id == project_id:
+                    user_projects.append(project)
+                    break
+        
+        user = cls(data["name"], data["email"], user_id=data.get("id"))
+
+        user.projects = user_projects  
+
+        return user
 
 
     @classmethod
-    def create_users(cls, users_data):
+    def create_users(cls, users_data, projects):
         users = []
 
         for user_data in users_data:
-            users.append(cls.create_user(user_data))
+            users.append(cls.create_user(user_data, projects))
 
         return users
 

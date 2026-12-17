@@ -1,0 +1,19 @@
+[
+    {
+        "id": 1,
+        "title": "Library Management System",
+        "description": "Develop a library application",
+        "due_date": "2026-12-20",
+        "tasks": [
+            1,
+            2
+        ]
+    },
+    {
+        "id": 2,
+        "title": "Student Management System",
+        "description": "Manage student records",
+        "due_date": "2026-12-25",
+        "tasks": []
+    }
+]
