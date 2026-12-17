@@ -1,69 +1,37 @@
-
+import pytest
 from models.user import User
-from models.person import Person
-from models.project import Project
-from utils.file_handler import save_data, load_data
 
-# Sample user data
-users_data = [
-    {"id": 1, "name": "Mercy", "email": "mercy@gmail.com"},
-    {"id": 2, "name": "Moses", "email": "moses@gmail.com"},
-    {"id": 3, "name": "Alex", "email": "alex@gmail.com"},
-    {"id": 4, "name": "Jane", "email": "jane@gmail.com"}
-]
 
-# Sample project data
-projects_data = [
-    {
-        "id": 1,
-        "title": "Library Management System",
-        "description": "Develop a library application",
-        "due_date": "2026-12-20",
-        "tasks": []
-    },
-    {
-        "id": 2,
-        "title": "Student Management System",
-        "description": "Manage student records",
-        "due_date": "2026-12-25",
-        "tasks": []
-    }
-]
+def test_user_creation():
+    user = User("Mercy", "mercy@gmail.com")
 
-# Create projects
-projects = Project.create_projects(projects_data, [])
+    assert user.name == "Mercy"
+    assert user.email == "mercy@gmail.com"
+    assert user.projects == []
 
-# Create users
-users = User.create_users(users_data, projects)
 
-# Assign projects to users
-users[0].add_project(projects[0])
-users[1].add_project(projects[1])
-users[2].add_project(projects[0])
+def test_user_has_unique_id():
+    user1 = User("Mercy", "mercy@gmail.com")
+    user2 = User("Alex", "alex@gmail.com")
 
-# Display users
-print("USERS BEFORE SAVING")
+    assert user1.id != user2.id
 
-for user in users:
-    print(user)
-    print("Projects:", user.projects)
 
-# Save users
-save_data([user.to_dict() for user in users], "data/users.json")
+def test_user_rejects_empty_name():
+    with pytest.raises(ValueError):
+        User("", "mercy@gmail.com")
 
-# Load saved user dictionaries
-saved_users = load_data("data/users.json")
 
-# Reconstruct users with projects
-loaded_users = User.create_users(saved_users, projects)
+def test_user_rejects_invalid_email():
+    with pytest.raises(ValueError):
+        User("Mercy", "invalid-email")
 
-# Display reconstructed users
-print("\nUSERS AFTER LOADING")
 
-for user in loaded_users:
-    print(user)
-    print("Projects:", user.projects)
-    print("Project IDs:", [project.id for project in user.projects])
+def test_user_to_dict():
+    user = User("Mercy", "mercy@gmail.com")
 
-print("\nRestored user count:", User.user_count)
-print("First user's type:", type(loaded_users[0]))
+    user_data = user.to_dict()
+
+    assert user_data["name"] == "Mercy"
+    assert user_data["email"] == "mercy@gmail.com"
+    assert user_data["projects"] == []

@@ -1,72 +1,51 @@
+import pytest
+from datetime import date
 from models.project import Project
 from models.task import Task
-from utils.file_handler import save_data, load_data
 
-# Sample project data
-projects_data = [
-    {
-        "id": 1,
-        "title": "Library Management System",
-        "description": "Develop a library application",
-        "due_date": "2026-12-20"
-    },
-    {
-        "id": 2,
-        "title": "Student Management System",
-        "description": "Manage student records",
-        "due_date": "2026-12-25"
-    }
-]
 
-# Sample task data
-tasks_data = [
-    {
-        "id": 1,
-        "title": "Design login page",
-        "status": "pending",
-        "assigned_to": []
-    },
-    {
-        "id": 2,
-        "title": "Build database",
-        "status": "completed",
-        "assigned_to": []
-    }
-]
+def test_project_creation():
+    project = Project(
+        "Website",
+        "Build a company website",
+        "2027-01-20"
+    )
 
-# Create Task objects
-tasks = Task.create_tasks(tasks_data, [])
+    assert project.title == "Website"
+    assert project.description == "Build a company website"
+    assert project.due_date == date(2027, 1, 20)
+    assert project.tasks == []
 
-# Create Project objects
-projects = Project.create_projects(projects_data, tasks)
 
-# Attach tasks to projects
-projects[0].add_task(tasks[0])
-projects[0].add_task(tasks[1])
+def test_project_rejects_empty_title():
+    with pytest.raises(ValueError):
+        Project("", "Website description", "2027-01-20")
 
-# Display projects before saving
-print("PROJECTS BEFORE SAVING")
 
-for project in projects:
-    print(project)
-    print("Tasks:", project.tasks)
+def test_project_rejects_invalid_date():
+    with pytest.raises(ValueError):
+        Project("Website", "Description", "20-01-2027")
 
-# Save projects to JSON
-save_data(
-    [project.to_dict() for project in projects],
-    "data/projects.json"
-)
 
-# Load project dictionaries
-saved_projects = load_data("data/projects.json")
+def test_project_add_task():
+    project = Project("Website", "Build a website", "2027-01-20")
+    task = Task("Design homepage")
 
-# Reconstruct projects with their tasks
-loaded_projects = Project.create_projects(saved_projects, tasks)
+    project.add_task(task)
 
-# Display reconstructed projects
-print("\nPROJECTS AFTER LOADING")
+    assert task in project.tasks
 
-for project in loaded_projects:
-    print(project)
-    print("Tasks:", project.tasks)
-    print("Task IDs:", [task.id for task in project.tasks])
+
+def test_project_to_dict():
+    project = Project(
+        "Website",
+        "Build a company website",
+        "2027-01-20"
+    )
+
+    project_data = project.to_dict()
+
+    assert project_data["title"] == "Website"
+    assert project_data["description"] == "Build a company website"
+    assert project_data["due_date"] == "2027-01-20"
+    assert project_data["tasks"] == []

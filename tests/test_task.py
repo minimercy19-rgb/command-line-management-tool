@@ -1,41 +1,44 @@
+import pytest
 from models.task import Task
 from models.user import User
-from utils.file_handler import save_data, load_data
 
-user1 = User("Mercy", "mercy@gmail.com")
-user2 = User("Alex", "alex@gmail.com")
 
-users = [user1, user2]
+def test_task_creation():
+    task = Task("Design login page")
 
-tasks_data = [
-    {
-        "id": 1,
-        "title": "Design login page",
-        "status": "pending",
-        "assigned_to": [user1.id, user2.id]
-    },
-    {
-        "id": 2,
-        "title": "Build database",
-        "status": "completed",
-        "assigned_to": [user2.id]
-    }
-]
+    assert task.title == "Design login page"
+    assert task.status == "pending"
+    assert task.assigned_to == []
 
-# Create tasks using actual User objects
-tasks = Task.create_tasks(tasks_data, users)
 
-# Save tasks
-save_data([task.to_dict() for task in tasks], "data/tasks.json")
+def test_task_completion():
+    task = Task("Design login page")
 
-# Load task dictionaries
-saved_tasks = load_data("data/tasks.json")
+    task.complete_task()
 
-# Reconstruct tasks using the users
-loaded_tasks = Task.create_tasks(saved_tasks, users)
+    assert task.status == "completed"
 
-# Display reconstructed tasks
-for task in loaded_tasks:
-    print(task)
-    print("Contributors:", task.assigned_to)
-    print("Contributor IDs:", [user.id for user in task.assigned_to])
+
+def test_task_rejects_invalid_status():
+    with pytest.raises(ValueError):
+        Task("Design login page", status="in progress")
+
+
+def test_task_assign_user():
+    task = Task("Design login page")
+    user = User("Mercy", "mercy@gmail.com")
+
+    task.assign_user(user)
+
+    assert user in task.assigned_to
+
+
+def test_task_to_dict():
+    user = User("Mercy", "mercy@gmail.com")
+    task = Task("Design login page", assigned_to=[user])
+
+    task_data = task.to_dict()
+
+    assert task_data["title"] == "Design login page"
+    assert task_data["status"] == "pending"
+    assert task_data["assigned_to"] == [user.id]
